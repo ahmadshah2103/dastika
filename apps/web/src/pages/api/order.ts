@@ -1,9 +1,11 @@
 import { getSecret } from "astro:env/server";
 import {
+  HONEYPOT_FIELD,
   allowOrder,
   cleanText,
   createdAtPkt,
   findOrderProduct,
+  normalizePayment,
   normalizePkMobile,
   orderIdNow,
   whatsappForOrder,
@@ -26,6 +28,10 @@ function json(body: Record<string, unknown>, status = 200): Response {
   });
 }
 
+function invalid(error: string, field: string): Response {
+  return json({ ok: false, error, field }, 400);
+}
+
 export async function POST({ request }: { request: Request }): Promise<Response> {
   if (!allowOrder(clientIp(request))) {
     return json({ ok: false, error: "Please wait a moment and try again." }, 429);
@@ -38,7 +44,7 @@ export async function POST({ request }: { request: Request }): Promise<Response>
     return json({ ok: false, error: "Check the form and try again." }, 400);
   }
 
-  if (cleanText(payload.company, 200)) {
+  if (cleanText(payload[HONEYPOT_FIELD], 200)) {
     return json({ ok: false, error: "Check the form and try again." }, 400);
   }
 
@@ -53,14 +59,13 @@ export async function POST({ request }: { request: Request }): Promise<Response>
   const address = cleanText(payload.address, 300);
   const notes = cleanText(payload.notes, 500);
   const phone = normalizePkMobile(typeof payload.phone === "string" ? payload.phone : "");
-  const paymentRaw = cleanText(payload.payment, 20);
-  const payment = paymentRaw === "prepaid" ? "prepaid" : paymentRaw === "cod" ? "COD" : null;
+  const payment = normalizePayment(payload.payment);
 
-  if (!name) return json({ ok: false, error: "Add your name." }, 400);
-  if (!phone) return json({ ok: false, error: "Use a Pakistani mobile number." }, 400);
-  if (!city) return json({ ok: false, error: "Add your city." }, 400);
-  if (!address) return json({ ok: false, error: "Add your full address." }, 400);
-  if (!payment) return json({ ok: false, error: "Choose how you will pay." }, 400);
+  if (!name) return invalid("Add your name.", "name");
+  if (!phone) return invalid("Use a Pakistani mobile number.", "phone");
+  if (!city) return invalid("Add your city.", "city");
+  if (!address) return invalid("Add your full address.", "address");
+  if (!payment) return invalid("Choose how you will pay.", "payment");
 
   const orderId = orderIdNow();
   const createdAt = createdAtPkt();

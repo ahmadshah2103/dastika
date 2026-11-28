@@ -1,5 +1,6 @@
 ---
 import type { Product } from "../lib/catalog";
+import { HONEYPOT_FIELD } from "../lib/fields";
 
 interface Props {
   product: Product;
@@ -10,39 +11,52 @@ const clothes = product.category === "clothes";
 ---
 
 <form class="buy-form" data-buy-form novalidate>
-  <input type="hidden" name="productSlug" value={product.slug} />
-  <p class="buy-honeypot">
-    <label>
-      Company
-      <input name="company" tabindex="-1" autocomplete="off" />
-    </label>
-  </p>
+  <input type="hidden" name="productSlug" value={product.slug} autocomplete="off" tabindex="-1" />
   <label class="field">
     <span class="t-label">Name</span>
-    <input name="name" autocomplete="name" required maxlength="80" />
+    <input name="name" autocomplete="name" required maxlength="80" aria-describedby="buy-error-name" />
+    <p class="t-small buy-error" id="buy-error-name" data-field-error="name" hidden></p>
   </label>
   <label class="field">
     <span class="t-label">Phone</span>
-    <input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="03xx xxx xxxx" />
+    <input
+      name="phone"
+      type="tel"
+      inputmode="tel"
+      autocomplete="tel"
+      required
+      placeholder="03xx xxx xxxx"
+      aria-describedby="buy-error-phone"
+    />
+    <p class="t-small buy-error" id="buy-error-phone" data-field-error="phone" hidden></p>
   </label>
   <label class="field">
     <span class="t-label">City</span>
-    <input name="city" autocomplete="address-level2" required maxlength="80" />
+    <input name="city" autocomplete="address-level2" required maxlength="80" aria-describedby="buy-error-city" />
+    <p class="t-small buy-error" id="buy-error-city" data-field-error="city" hidden></p>
   </label>
   <label class="field">
     <span class="t-label">Full address</span>
-    <textarea name="address" autocomplete="street-address" required maxlength="300" rows="3"></textarea>
+    <textarea
+      name="address"
+      autocomplete="street-address"
+      required
+      maxlength="300"
+      rows="3"
+      aria-describedby="buy-error-address"
+    ></textarea>
+    <p class="t-small buy-error" id="buy-error-address" data-field-error="address" hidden></p>
   </label>
   <label class="field">
     <span class="t-label">{clothes ? "Measurements" : "Notes"}</span>
-    <textarea name="notes" maxlength="500" rows="3"></textarea>
+    <textarea name="notes" maxlength="500" rows="3" autocomplete="off"></textarea>
   </label>
   {
     clothes ? (
       <p class="t-small buy-note">Made-to-order clothes need a 50% advance.</p>
     ) : null
   }
-  <fieldset class="pay-choices">
+  <fieldset class="pay-choices" aria-describedby="buy-error-payment">
     <legend class="t-label">Payment</legend>
     <label class="choice">
       <input type="radio" name="payment" value="cod" checked />
@@ -52,10 +66,16 @@ const clothes = product.category === "clothes";
       <input type="radio" name="payment" value="prepaid" />
       Pay ahead by Raast or bank transfer
     </label>
+    <p class="t-small buy-error" id="buy-error-payment" data-field-error="payment" hidden></p>
   </fieldset>
   <p class="t-small pay-note">Send the payment screenshot on WhatsApp after ordering.</p>
-  <p class="t-small buy-error" data-buy-error hidden></p>
+  <p class="t-small buy-error" data-buy-error role="alert" hidden></p>
   <button class="btn btn-primary" type="submit">Place the order</button>
+  <p class="buy-honeypot" aria-hidden="true">
+    <label>
+      <input type="text" name={HONEYPOT_FIELD} value="" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    </label>
+  </p>
 </form>
 <div class="order-confirm" data-buy-confirm hidden>
   <h2 class="t-h3">Order <span data-order-id></span></h2>
@@ -63,14 +83,62 @@ const clothes = product.category === "clothes";
   <a class="btn btn-wa" data-order-wa target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
 </div>
 <script>
+  import { normalizePkMobile } from "../lib/fields";
+
   const form = document.querySelector("[data-buy-form]");
   if (form instanceof HTMLFormElement) {
     const error = form.querySelector("[data-buy-error]");
     const confirm = document.querySelector("[data-buy-confirm]");
+
+    const clearErrors = () => {
+      if (error instanceof HTMLElement) {
+        error.textContent = "";
+        error.hidden = true;
+      }
+      for (const node of form.querySelectorAll("[data-field-error]")) {
+        if (node instanceof HTMLElement) {
+          node.textContent = "";
+          node.hidden = true;
+        }
+      }
+      for (const node of form.querySelectorAll("[aria-invalid='true']")) {
+        node.removeAttribute("aria-invalid");
+      }
+    };
+
+    const showError = (message: string, field?: string) => {
+      clearErrors();
+      if (error instanceof HTMLElement) {
+        error.textContent = message;
+        error.hidden = false;
+      }
+      if (!field) return;
+      const fieldError = form.querySelector(`[data-field-error="${CSS.escape(field)}"]`);
+      if (fieldError instanceof HTMLElement) {
+        fieldError.textContent = message;
+        fieldError.hidden = false;
+      }
+      const target =
+        field === "payment" ? form.querySelector(".pay-choices") : form.querySelector(`[name="${CSS.escape(field)}"]`);
+      if (!(target instanceof HTMLElement)) return;
+      target.setAttribute("aria-invalid", "true");
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+        target.focus();
+      } else {
+        const radio = form.querySelector('input[name="payment"]');
+        if (radio instanceof HTMLInputElement) radio.focus();
+      }
+    };
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (error) error.hidden = true;
+      clearErrors();
       const body = Object.fromEntries(new FormData(form).entries());
+      const phone = typeof body.phone === "string" ? body.phone : "";
+      if (!normalizePkMobile(phone)) {
+        showError("Use a Pakistani mobile number.", "phone");
+        return;
+      }
       const button = form.querySelector("button");
       if (button instanceof HTMLButtonElement) button.disabled = true;
       try {
@@ -82,15 +150,14 @@ const clothes = product.category === "clothes";
         const result = (await response.json()) as {
           ok?: boolean;
           error?: string;
+          field?: string;
           orderId?: string;
           saved?: boolean;
           whatsappUrl?: string;
         };
         if (!response.ok || !result.ok || !result.whatsappUrl || !result.orderId) {
-          if (error) {
-            error.textContent = result.error || "Check the form and try again.";
-            error.hidden = false;
-          }
+          const field = typeof result.field === "string" ? result.field : undefined;
+          showError(result.error || "Check the form and try again.", field);
           if (button instanceof HTMLButtonElement) button.disabled = false;
           return;
         }
@@ -109,10 +176,7 @@ const clothes = product.category === "clothes";
           confirm.hidden = false;
         }
       } catch {
-        if (error) {
-          error.textContent = "Check the form and try again.";
-          error.hidden = false;
-        }
+        showError("Could not reach the shop. Check your connection and try again.");
         if (button instanceof HTMLButtonElement) button.disabled = false;
       }
     });
