@@ -5,8 +5,12 @@ set -euo pipefail
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/cf-root.sh"
 
-cd "$ROOT"
+if [[ ! -f "$ROOT/apps/web/dist/server/wrangler.json" ]]; then
+  echo "Missing apps/web/dist/server/wrangler.json. Run pnpm cf:build first." >&2
+  exit 1
+fi
+cd "$ROOT/apps/web/dist/server"
 if [[ "${1:-}" == "--" ]]; then
   shift
 fi
-pnpm --filter @dastika/web exec wrangler preview --config "$ROOT/wrangler.jsonc" "$@"
+pnpm --dir "$ROOT/apps/web" exec wrangler preview --config "$ROOT/apps/web/dist/server/wrangler.json" "$@"

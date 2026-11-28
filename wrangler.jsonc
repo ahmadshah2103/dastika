@@ -1,13 +1,23 @@
 {
   "$schema": "./apps/web/node_modules/wrangler/config-schema.json",
   "name": "dastika",
+  // pnpm cf:deploy does not use this file. It deploys apps/web/dist/server/wrangler.json,
+  // which the Astro build writes. This file is here so Workers Builds can match the name dastika.
+  "main": "./apps/web/src/worker.ts",
   "compatibility_date": "2026-11-28",
   "workers_dev": true,
   "preview_urls": true,
   "assets": {
-    "directory": "./apps/web/dist",
+    "directory": "./apps/web/dist/client",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/keystatic",
+      "/keystatic/*",
+      "/api/keystatic",
+      "/api/keystatic/*"
+    ]
   },
   "previews": {}
 }

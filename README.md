@@ -49,7 +49,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `pnpm cf:build` from the repo r
 
 Wrangler `4.169.0` is pinned in `apps/web` because branch previews use `wrangler preview`, which needs Wrangler 4.135.0 or later. The Worker name is `dastika` in both `wrangler.jsonc` (repo root) and `apps/web/wrangler.jsonc`. The Cloudflare project name has to match.
 
-`pnpm cf:build`, `pnpm cf:deploy`, and `pnpm cf:preview` find the workspace by walking up to `pnpm-workspace.yaml` (git is the fallback). They install and build from that root, then run Wrangler with the repo-root config, whose assets directory is `apps/web/dist`. The same three commands work when the shell is the repo root or `apps/web`, so a blank dashboard root directory does not climb out of the repository with `../..`.
+`pnpm cf:build`, `pnpm cf:deploy`, and `pnpm cf:preview` find the workspace by walking up to `pnpm-workspace.yaml` (git is the fallback). They install and build from that root. Deploy and preview then use the Worker config the Astro adapter writes to `apps/web/dist/server/wrangler.json`. That serves the static pages in `apps/web/dist/client`, and it runs `/keystatic` and `/api/keystatic` on the Worker. The same three commands work when the shell is the repo root or `apps/web`.
 
 ### What Ahmad does in Cloudflare
 
@@ -86,8 +86,43 @@ If a build says the Wrangler name does not match the Worker, make the dashboard 
 
 `apps/orders` stays unconnected. Its Worker name, when you eventually deploy it, is `dastika-orders`.
 
+## Keystatic
+
+The admin is at `/keystatic`. Product and content pages stay static. Only `/keystatic` and `/api/keystatic` run on the Worker.
+
+Content lives in `apps/web/src/content`. Images from the admin are stored in `apps/web/public/images`. There is one placeholder product, `Placeholder piece`, which is not for sale. Site settings hold the hero text and the drop name. GitHub mode commits to `ahmadshah2103/dastika` on `main`.
+
+No Keystatic secret is in git. `apps/web/.env.example` lists the four names empty.
+
+### Connect the GitHub App
+
+The in-browser “Create GitHub App” button writes a `.env` file. A Worker cannot do that, so create the app on GitHub and paste the values into Cloudflare.
+
+1. Open the branch preview, then `/keystatic`, and confirm the admin loads. Production is `https://dastika.ahmad1911491.workers.dev/keystatic`.
+2. On GitHub, open [Settings → Developer settings → GitHub Apps → New GitHub App](https://github.com/settings/apps/new).
+3. Set the app like this.
+   - GitHub App name: `Dastika Keystatic` (change it if GitHub says the name is taken). The slug in the app’s URL is `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`.
+   - Homepage URL: `https://dastika.ahmad1911491.workers.dev/keystatic`
+   - Callback URL: `https://dastika.ahmad1911491.workers.dev/api/keystatic/github/oauth/callback`
+   - Add a second callback URL: `https://dastika.com/api/keystatic/github/oauth/callback`
+   - Expire user authorization tokens: on
+   - Request user authorization (OAuth) during installation: on
+   - Webhook, Active: off
+   - Repository permissions: Contents, Read and write; Metadata, Read-only; Pull requests, Read-only
+   - Where can this GitHub App be installed: Only on this account
+4. Create the app. Copy the Client ID. Generate a client secret and copy it once. The slug is the last part of `https://github.com/settings/apps/<slug>`.
+5. Install the app on your account, choose **Only select repositories**, and select `ahmadshah2103/dastika`.
+6. Make a `KEYSTATIC_SECRET`: a random string of at least 32 characters. `openssl rand -base64 32` is enough. Do not commit it.
+7. In Cloudflare, open **Workers & Pages → dastika → Settings → Variables and secrets**. Add these for **Production** and for **Preview**:
+   - `KEYSTATIC_GITHUB_CLIENT_ID` as a plain variable (runtime)
+   - `KEYSTATIC_GITHUB_CLIENT_SECRET` as a secret (runtime)
+   - `KEYSTATIC_SECRET` as a secret (runtime)
+8. Open **Settings → Build → Build variables and secrets** and add `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` as a plain variable. This one is build-time: Astro bakes it into the admin. It is not a secret.
+9. Save, then retry the build. After it finishes, open `/keystatic` again and sign in with the GitHub account that can write to the repo. To sign in on a branch preview as well, add that preview’s callback URL on the GitHub App: `https://<preview-host>/api/keystatic/github/oauth/callback`.
+
+If you would rather let Keystatic fill the GitHub form, run `pnpm dev`, open `http://127.0.0.1:4321/keystatic`, and use **Create GitHub App**. Put `https://dastika.ahmad1911491.workers.dev` in **Deployed App URL** so the production callback is included, then add the `dastika.com` callback by hand. Copy the four lines Keystatic appends to `.env` into the Cloudflare fields above. Do not commit `.env`.
+
 ## What comes next
 
-- Keystatic at `/admin`, GitHub mode, after this site has a deployed URL. Product copy and images will be edited there.
-- The real pages: the drop, paintings, clothes, makers, how ordering works, and policies. The shell links already point at short placeholders.
+- The real pages: the drop, paintings, clothes, makers, how ordering works, and policies. The shell links already point at short placeholders. Edit pieces in `/keystatic` once the GitHub App is connected.
 - The Buy form: `apps/web` posts to the orders Worker, which forwards to a Google Apps Script web app that appends a row to a Google Sheet, then the browser opens a prefilled WhatsApp chat. Secrets stay in Cloudflare, not in git.

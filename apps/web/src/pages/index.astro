@@ -2,19 +2,21 @@
 import HeroArt from "../components/HeroArt.astro";
 import Layout from "../layouts/Layout.astro";
 import { site } from "../data/site";
+import settings from "../content/settings.json";
+
+const heroLines = settings.heroTitle
+  .split("\n")
+  .map((line) => line.trim())
+  .filter(Boolean);
 ---
 
 <Layout home description={site.description}>
   <section class="wrap hero">
     <div class="hero-copy">
       <h1 class="t-display hero-title">
-        <span>One of one. Made</span>
-        <span>by hand in</span>
-        <span>Peshawar.</span>
+        {heroLines.map((line) => <span>{line}</span>)}
       </h1>
-      <p class="t-body hero-lede">
-        Small oil paintings and made-to-order clothes from one home. Each piece is made once and never repeated.
-      </p>
+      <p class="t-body hero-lede">{settings.heroLede}</p>
       <a class="btn btn-primary hero-cta" href="/shop">See the drop</a>
     </div>
     <div class="hero-art">
