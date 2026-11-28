@@ -1,6 +1,8 @@
 import { loadProducts, type Product } from "./catalog";
 import { site } from "../data/site";
 
+export { HONEYPOT_FIELD, cleanText, normalizePayment, normalizePkMobile } from "./fields";
+
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_IN_WINDOW = 5;
 const hits = new Map<string, number[]>();
@@ -22,21 +24,6 @@ export interface PublicOrder {
   name: string;
   city: string;
   payment: "COD" | "prepaid";
-}
-
-export function normalizePkMobile(input: string): string | null {
-  const trimmed = input.trim();
-  if (!trimmed) return null;
-  let digits = trimmed.replace(/[^\d]/g, "");
-  if (digits.startsWith("92")) digits = digits.slice(2);
-  if (digits.startsWith("0")) digits = digits.slice(1);
-  if (!/^3\d{9}$/.test(digits)) return null;
-  return `+92${digits}`;
-}
-
-export function cleanText(input: unknown, max: number): string {
-  if (typeof input !== "string") return "";
-  return input.replace(/\s+/g, " ").trim().slice(0, max);
 }
 
 export function orderIdNow(date = new Date()): string {

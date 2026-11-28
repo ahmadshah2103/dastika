@@ -800,6 +800,12 @@ ul {
   resize: vertical;
 }
 
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: var(--error-fg);
+  background: var(--error-bg);
+}
+
 .pay-choices {
   display: grid;
   gap: var(--space-2);

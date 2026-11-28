@@ -39,3 +39,6 @@ jobs:
 
       - name: Typecheck the orders stub
         run: pnpm check
+
+      - name: Test order field checks
+        run: node --test apps/web/src/lib/fields.test.ts
