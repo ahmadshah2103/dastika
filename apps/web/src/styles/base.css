@@ -647,6 +647,14 @@ ul {
   gap: var(--space-3);
 }
 
+.product-ask {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: var(--z-raised);
+  align-self: center;
+  box-shadow: var(--shadow-2);
+}
+
 .maker {
   display: grid;
   gap: var(--space-6);

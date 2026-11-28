@@ -2,7 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import BuyForm from "../../components/BuyForm.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
-import { formatRs, loadMakers, loadProducts, type Product } from "../../lib/catalog";
+import { askHref, formatRs, loadMakers, loadProducts, type Product } from "../../lib/catalog";
 import { site } from "../../data/site";
 
 export function getStaticPaths() {
@@ -65,12 +65,15 @@ const sold = product.status === "sold";
         sold ? (
           <div class="product-actions">
             <p class="t-body">This one has sold.</p>
-            <a class="btn btn-wa" href={site.whatsappHref} target="_blank" rel="noopener noreferrer">
-              Ask about something similar
+            <a class="btn btn-wa product-ask" href={askHref(product)} target="_blank" rel="noopener noreferrer">
+              Ask about this piece
             </a>
           </div>
         ) : (
           <BuyForm product={product} />
+          <a class="btn btn-wa product-ask" href={askHref(product)} target="_blank" rel="noopener noreferrer">
+            Ask about this piece
+          </a>
         )
       }
     </div>
