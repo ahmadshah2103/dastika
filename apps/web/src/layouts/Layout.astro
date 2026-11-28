@@ -1,0 +1,93 @@
+---
+import "@dastika/tokens/tokens.css";
+import "../styles/base.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Menu from "../components/Menu.astro";
+import { menuExtra, nav, site } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: string;
+  home?: boolean;
+}
+
+const { title, description = site.description, current, home = false } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : site.name;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{pageTitle}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500&text=%D8%AF%D8%B3%D8%AA%DB%8C%DA%A9%DB%81&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class:list={[{ home }]}>
+    <a class="skip" href="#content">Skip to content</a>
+    <Header current={current} home={home} />
+    <Menu current={current} home={home} />
+    <noscript>
+      <nav class="noscript-nav wrap" aria-label="Pages">
+        {
+          [...nav, ...menuExtra].map((item) => (
+            <a href={item.href}>{item.label}</a>
+          ))
+        }
+      </nav>
+    </noscript>
+    <main id="content">
+      <slot />
+    </main>
+    <Footer />
+    <script is:inline>
+      const panel = document.getElementById("site-menu");
+      const openButton = document.querySelector("[data-menu-open]");
+      const closeButton = document.querySelector("[data-menu-close]");
+      const header = document.querySelector(".site-header");
+      const main = document.querySelector("main");
+      const footer = document.querySelector(".site-footer");
+      const desktop = window.matchMedia("(min-width: 1024px)");
+
+      function setOpen(open) {
+        if (!panel || !openButton || !closeButton) return;
+        if (desktop.matches && open) return;
+        if (panel.hidden === !open) return;
+        panel.hidden = !open;
+        openButton.setAttribute("aria-expanded", String(open));
+        document.body.classList.toggle("menu-open", open);
+        [header, main, footer].forEach((node) => {
+          if (node) node.inert = open;
+        });
+        (open ? closeButton : openButton).focus();
+      }
+
+      openButton?.addEventListener("click", () => setOpen(true));
+      closeButton?.addEventListener("click", () => setOpen(false));
+      panel?.addEventListener("click", (event) => {
+        const target = event.target;
+        if (target instanceof Element && target.closest("a")) setOpen(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && panel && !panel.hidden) setOpen(false);
+      });
+      desktop.addEventListener("change", () => {
+        if (desktop.matches) setOpen(false);
+      });
+    </script>
+  </body>
+</html>

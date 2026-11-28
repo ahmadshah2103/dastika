@@ -1,0 +1,17 @@
+{
+  "name": "dastika",
+  "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "workerd"]
+  },
+  "scripts": {
+    "dev": "pnpm --filter @dastika/web dev",
+    "build": "pnpm --filter @dastika/web build",
+    "preview": "pnpm --filter @dastika/web preview",
+    "check": "pnpm --filter @dastika/orders check"
+  }
+}

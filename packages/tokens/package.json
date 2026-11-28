@@ -1,0 +1,11 @@
+{
+  "name": "@dastika/tokens",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Dastika design tokens v1.2, Safaid Deewar + Anaar. Source of truth for colour, type, space, and radius.",
+  "packageManager": "pnpm@10.33.4",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./tokens.json": "./tokens.json"
+  }
+}
