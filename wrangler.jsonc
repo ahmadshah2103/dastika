@@ -16,7 +16,9 @@
       "/keystatic",
       "/keystatic/*",
       "/api/keystatic",
-      "/api/keystatic/*"
+      "/api/keystatic/*",
+      "/api/order",
+      "/api/order/*"
     ]
   },
   "previews": {}
