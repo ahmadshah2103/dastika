@@ -6,7 +6,7 @@ import { loadProducts } from "../lib/catalog";
 const products = loadProducts().filter((product) => product.category === "clothes");
 ---
 
-<Layout title="Clothes" current="clothes">
+<Layout title="Clothes" description="Made to order, from one home." path="/clothes" current="clothes">
   <section class="wrap page">
     <h1 class="t-h1">Clothes</h1>
     <p class="t-body page-lede">Made to order, from one home.</p>

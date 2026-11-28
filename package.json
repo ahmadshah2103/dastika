@@ -6,7 +6,7 @@
     "node": ">=22.23.4"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "workerd"]
+    "onlyBuiltDependencies": ["esbuild", "workerd", "sharp"]
   },
   "scripts": {
     "dev": "pnpm --filter @dastika/web dev",
