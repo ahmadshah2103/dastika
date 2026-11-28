@@ -18,6 +18,9 @@ export default defineConfig({
   }),
   integrations: [react(), keystatic()],
   vite: {
+    ssr: {
+      external: ["sharp"],
+    },
     optimizeDeps: {
       include: [
         "react",

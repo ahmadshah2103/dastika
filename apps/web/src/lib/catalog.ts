@@ -1,4 +1,4 @@
-import { site } from "../data/site";
+import { whatsappLink } from "../data/site";
 
 export type ProductCategory = "painting" | "clothes";
 export type ProductStatus = "available" | "sold" | "made-to-order";
@@ -14,7 +14,12 @@ export interface Product {
   materials: string;
   description: string;
   status: ProductStatus;
-  images: string[];
+  images: ProductImage[];
+}
+
+export interface ProductImage {
+  src: string;
+  alt: string;
 }
 
 export interface Maker {
@@ -34,7 +39,7 @@ interface ProductFile {
   materials?: string;
   description?: string;
   status?: string;
-  images?: Array<string | null>;
+  images?: Array<string | { src?: string | null; alt?: string | null } | null>;
 }
 
 interface MakerFile {
@@ -85,18 +90,35 @@ export function statusLabel(status: ProductStatus): string {
 export function askHref(product: Pick<Product, "title" | "code">): string {
   const code = product.code.trim();
   const piece = code ? `${product.title} (${code})` : product.title;
-  const url = new URL(site.whatsappHref);
-  url.searchParams.set("text", `Hello, I would like to ask about ${piece}.`);
-  return url.toString();
+  return whatsappLink(`Hello, I would like to ask about ${piece}.`);
 }
 
 export function buyHref(product: Pick<Product, "title" | "code">): string {
   const code = product.code.trim();
   const piece = code ? `${product.title} (${code})` : product.title;
-  const text = `Hello, I would like to buy ${piece}.`;
-  const url = new URL(site.whatsappHref);
-  url.searchParams.set("text", text);
-  return url.toString();
+  return whatsappLink(`Hello, I would like to buy ${piece}.`);
+}
+
+export function productSummary(product: Pick<Product, "title" | "description" | "size" | "materials">): string {
+  const description = product.description.trim();
+  if (description) return description;
+  return [product.title, product.size, product.materials]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(". ");
+}
+
+function asImages(value: ProductFile["images"], title: string): ProductImage[] {
+  return (value ?? []).flatMap((item) => {
+    if (typeof item === "string" && item.trim()) {
+      return [{ src: item.trim(), alt: title }];
+    }
+    if (item && typeof item === "object" && typeof item.src === "string" && item.src.trim()) {
+      const alt = typeof item.alt === "string" ? item.alt.trim() : "";
+      return [{ src: item.src.trim(), alt: alt || title }];
+    }
+    return [];
+  });
 }
 
 export function loadProducts(): Product[] {
@@ -115,7 +137,7 @@ export function loadProducts(): Product[] {
         materials: file.materials?.trim() ?? "",
         description: file.description?.trim() ?? "",
         status: asStatus(file.status),
-        images: (file.images ?? []).filter((image): image is string => Boolean(image)),
+        images: asImages(file.images, title),
       };
     })
     .filter((product) => !isHiddenProduct(product.slug, product.title))

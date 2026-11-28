@@ -3,9 +3,21 @@ export const site = {
   urduName: "دستیکہ",
   description:
     "Small oil paintings and made-to-order clothes from one home in Peshawar. Each piece is made once and never repeated.",
+  // One place for the public site URL. Change this line when the domain moves.
+  url: "https://dastika.com",
   whatsappDisplay: "+92 349 9888563",
   whatsappHref: "https://wa.me/923499888563",
 } as const;
+
+export function absoluteUrl(path = "/"): string {
+  return new URL(path, site.url).href;
+}
+
+export function whatsappLink(text: string): string {
+  const url = new URL(site.whatsappHref);
+  url.searchParams.set("text", text);
+  return url.toString();
+}
 
 export const nav = [
   { id: "shop", href: "/shop", label: "Shop" },

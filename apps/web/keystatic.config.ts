@@ -65,14 +65,24 @@ export default config({
           defaultValue: "available",
         }),
         images: fields.array(
-          fields.image({
-            label: "Image",
-            directory: "public/images/products",
-            publicPath: "/images/products/",
+          fields.object({
+            src: fields.image({
+              label: "Photo",
+              description: "A daylight photo of this piece.",
+              directory: "public/images/products",
+              publicPath: "/images/products/",
+              validation: { isRequired: true },
+            }),
+            alt: fields.text({
+              label: "Alt text",
+              description: "Say what is in the photo, in one short sentence. Someone who cannot see the picture reads this.",
+              validation: { isRequired: true },
+            }),
           }),
           {
-            label: "Images",
-            itemLabel: () => "Image",
+            label: "Photos",
+            description: "The first photo is the one people see in the shop and when the page is shared.",
+            itemLabel: () => "Photo",
           },
         ),
       },

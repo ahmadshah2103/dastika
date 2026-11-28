@@ -43,6 +43,9 @@ importers:
       react-dom:
         specifier: 19.2.7
         version: 19.2.7(react@19.2.7)
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5
       tslib:
         specifier: 2.8.1
         version: 2.8.1

@@ -1,0 +1,32 @@
+---
+import { optimizePublicImage } from "../lib/pictures";
+
+interface Props {
+  src: string;
+  alt: string;
+  sizes: string;
+  eager?: boolean;
+}
+
+const { src, alt, sizes, eager = false } = Astro.props;
+const picture = await optimizePublicImage(src);
+const loading = eager ? "eager" : "lazy";
+---
+
+{
+  picture ? (
+    <img
+      src={picture.src}
+      srcset={picture.srcset}
+      sizes={sizes}
+      width={picture.width}
+      height={picture.height}
+      alt={alt}
+      loading={loading}
+      decoding="async"
+      fetchpriority={eager ? "high" : undefined}
+    />
+  ) : (
+    <img src={src} alt={alt} loading={loading} decoding="async" />
+  )
+}
