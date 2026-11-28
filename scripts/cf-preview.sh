@@ -13,4 +13,5 @@ cd "$ROOT/apps/web/dist/server"
 if [[ "${1:-}" == "--" ]]; then
   shift
 fi
+cf_keep_dashboard_vars "$ROOT/apps/web/dist/server/wrangler.json"
 pnpm --dir "$ROOT/apps/web" exec wrangler preview --config "$ROOT/apps/web/dist/server/wrangler.json" "$@"

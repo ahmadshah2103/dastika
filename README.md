@@ -113,12 +113,14 @@ The in-browser “Create GitHub App” button writes a `.env` file. A Worker can
 4. Create the app. Copy the Client ID. Generate a client secret and copy it once. The slug is the last part of `https://github.com/settings/apps/<slug>`.
 5. Install the app on your account, choose **Only select repositories**, and select `ahmadshah2103/dastika`.
 6. Make a `KEYSTATIC_SECRET`: a random string of at least 32 characters. `openssl rand -base64 32` is enough. Do not commit it.
-7. In Cloudflare, open **Workers & Pages → dastika → Settings → Variables and secrets**. Add these for **Production** and for **Preview**:
-   - `KEYSTATIC_GITHUB_CLIENT_ID` as a plain variable (runtime)
-   - `KEYSTATIC_GITHUB_CLIENT_SECRET` as a secret (runtime)
-   - `KEYSTATIC_SECRET` as a secret (runtime)
-8. Open **Settings → Build → Build variables and secrets** and add `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` as a plain variable. This one is build-time: Astro bakes it into the admin. It is not a secret.
+7. In Cloudflare, open **Workers & Pages → dastika → Settings → Variables and secrets**. Add these for **Production** and for **Preview**. The Worker reads them on each request:
+   - `KEYSTATIC_GITHUB_CLIENT_ID` as a plain variable
+   - `KEYSTATIC_GITHUB_CLIENT_SECRET` as a secret
+   - `KEYSTATIC_SECRET` as a secret
+8. `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` is compiled into the admin JavaScript. It is not read from the Worker at request time. If the variables list is applied while `pnpm cf:build` runs, put the slug in that list and rebuild. If the built admin still has no slug, add the same name under **Settings → Build → Build variables and secrets** and rebuild. It is not a secret.
 9. Save, then retry the build. After it finishes, open `/keystatic` again and sign in with the GitHub account that can write to the repo. To sign in on a branch preview as well, add that preview’s callback URL on the GitHub App: `https://<preview-host>/api/keystatic/github/oauth/callback`.
+
+A deploy used to clear plain variables and leave secrets. Sign-in then failed and the browser showed the shop 404 page. Deploys now keep dashboard variables. After this change reaches production, set `KEYSTATIC_GITHUB_CLIENT_ID` again if sign-in still fails. The two secrets should still be there.
 
 If you would rather let Keystatic fill the GitHub form, run `pnpm dev`, open `http://127.0.0.1:4321/keystatic`, and use **Create GitHub App**. Put `https://dastika.ahmad1911491.workers.dev` in **Deployed App URL** so the production callback is included, then add the `dastika.com` callback by hand. Copy the four lines Keystatic appends to `.env` into the Cloudflare fields above. Do not commit `.env`.
 
