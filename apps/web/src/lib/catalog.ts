@@ -82,6 +82,14 @@ export function statusLabel(status: ProductStatus): string {
   return "Available";
 }
 
+export function askHref(product: Pick<Product, "title" | "code">): string {
+  const code = product.code.trim();
+  const piece = code ? `${product.title} (${code})` : product.title;
+  const url = new URL(site.whatsappHref);
+  url.searchParams.set("text", `Hello, I would like to ask about ${piece}.`);
+  return url.toString();
+}
+
 export function buyHref(product: Pick<Product, "title" | "code">): string {
   const code = product.code.trim();
   const piece = code ? `${product.title} (${code})` : product.title;
