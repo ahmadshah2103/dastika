@@ -50,6 +50,16 @@ export default defineConfig({
         access: "public",
         optional: true,
       }),
+      ORDERS_SCRIPT_URL: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+      ORDERS_SHARED_SECRET: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
     },
   },
 });
