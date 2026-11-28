@@ -27,13 +27,19 @@ export interface Maker {
   name: string;
   bio: string;
   photo: string;
+  photoAlt: string;
+}
+
+interface CategoryShape {
+  discriminant?: string;
+  value?: { dimensions?: string | null; size?: string | null } | null;
 }
 
 interface ProductFile {
   title?: string;
   code?: string;
   maker?: string | null;
-  category?: string;
+  category?: string | CategoryShape | null;
   price?: number | null;
   size?: string;
   materials?: string;
@@ -46,6 +52,7 @@ interface MakerFile {
   name?: string;
   bio?: string;
   photo?: string | null;
+  photoAlt?: string | null;
 }
 
 const productFiles = import.meta.glob<ProductFile>("../content/products/*.json", {
@@ -69,6 +76,33 @@ function isHiddenProduct(slug: string, title: string): boolean {
 
 function asCategory(value: string | undefined): ProductCategory {
   return value === "clothes" ? "clothes" : "painting";
+}
+
+function readPiece(file: ProductFile): { category: ProductCategory; size: string } {
+  const category = file.category;
+  if (category && typeof category === "object") {
+    const kind = category.discriminant === "clothes" ? "clothes" : "painting";
+    const value = category.value ?? {};
+    const size = kind === "clothes" ? value.size : value.dimensions;
+    return { category: kind, size: size?.trim() ?? "" };
+  }
+  return {
+    category: asCategory(typeof category === "string" ? category : undefined),
+    size: file.size?.trim() ?? "",
+  };
+}
+
+function assertUniqueCodes(products: Product[]): Product[] {
+  const seen = new Map<string, string>();
+  for (const product of products) {
+    const code = product.code.trim();
+    if (!code) throw new Error(`Add an item code for ${product.slug}.`);
+    const key = code.toLowerCase();
+    const other = seen.get(key);
+    if (other) throw new Error(`Item code ${code} is used by both ${other} and ${product.slug}.`);
+    seen.set(key, product.slug);
+  }
+  return products;
 }
 
 function asStatus(value: string | undefined): ProductStatus {
@@ -122,18 +156,19 @@ function asImages(value: ProductFile["images"], title: string): ProductImage[] {
 }
 
 export function loadProducts(): Product[] {
-  return Object.entries(productFiles)
+  const products = Object.entries(productFiles)
     .map(([path, file]) => {
       const slug = slugFromPath(path);
       const title = file.title?.trim() || slug;
+      const piece = readPiece(file);
       return {
         slug,
         title,
         code: file.code?.trim() ?? "",
         maker: file.maker?.trim() || null,
-        category: asCategory(file.category),
+        category: piece.category,
         price: typeof file.price === "number" ? file.price : null,
-        size: file.size?.trim() ?? "",
+        size: piece.size,
         materials: file.materials?.trim() ?? "",
         description: file.description?.trim() ?? "",
         status: asStatus(file.status),
@@ -142,6 +177,7 @@ export function loadProducts(): Product[] {
     })
     .filter((product) => !isHiddenProduct(product.slug, product.title))
     .sort((a, b) => a.title.localeCompare(b.title));
+  return assertUniqueCodes(products);
 }
 
 export function loadMakers(): Maker[] {
@@ -151,6 +187,7 @@ export function loadMakers(): Maker[] {
       name: file.name?.trim() || slugFromPath(path),
       bio: file.bio?.trim() ?? "",
       photo: file.photo?.trim() ?? "",
+      photoAlt: file.photoAlt?.trim() ?? "",
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

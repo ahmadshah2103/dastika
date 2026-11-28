@@ -24,14 +24,18 @@ const pieces = productsByMaker(maker.slug);
   description={maker.bio || undefined}
   path={`/makers/${maker.slug}`}
   image={maker.photo || undefined}
-  imageAlt={maker.photo ? `Photo of ${maker.name}` : undefined}
+  imageAlt={maker.photo ? maker.photoAlt || `Photo of ${maker.name}` : undefined}
   current="makers"
 >
   <article class="wrap maker">
     <div class="product-photo maker-photo">
       {
         maker.photo ? (
-          <Picture src={maker.photo} alt={`Photo of ${maker.name}`} sizes="(min-width: 768px) 420px, 100vw" />
+          <Picture
+            src={maker.photo}
+            alt={maker.photoAlt || `Photo of ${maker.name}`}
+            sizes="(min-width: 768px) 420px, 100vw"
+          />
         ) : (
           <span class="product-photo-empty"></span>
         )
