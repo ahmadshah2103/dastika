@@ -12,6 +12,9 @@
     "dev": "pnpm --filter @dastika/web dev",
     "build": "pnpm --filter @dastika/web build",
     "preview": "pnpm --filter @dastika/web preview",
-    "check": "pnpm --filter @dastika/orders check"
+    "check": "pnpm --filter @dastika/orders check",
+    "cf:build": "bash scripts/cf-build.sh",
+    "cf:deploy": "bash scripts/cf-deploy.sh",
+    "cf:preview": "bash scripts/cf-preview.sh"
   }
 }

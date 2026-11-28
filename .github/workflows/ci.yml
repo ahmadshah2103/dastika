@@ -25,11 +25,17 @@ jobs:
           node-version: 22.23.4
           cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Build from the repo root
+        run: pnpm cf:build
 
-      - name: Build the site
-        run: pnpm build
+      - name: Build from apps/web
+        run: pnpm --dir apps/web cf:build
+
+      - name: Dry-run deploy from the repo root
+        run: pnpm cf:deploy -- --dry-run
+
+      - name: Dry-run deploy from apps/web
+        run: pnpm --dir apps/web cf:deploy -- --dry-run
 
       - name: Typecheck the orders stub
         run: pnpm check

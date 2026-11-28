@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
+  // Same Worker as the repo-root wrangler.jsonc. Cloudflare's pnpm cf:deploy
+  // uses the root file. This one is for wrangler run from apps/web, where dist/ lives.
   "name": "dastika",
   "compatibility_date": "2026-11-28",
   "workers_dev": true,

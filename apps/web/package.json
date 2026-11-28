@@ -12,7 +12,10 @@
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
     "deploy": "wrangler deploy",
-    "preview:cf": "wrangler preview"
+    "preview:cf": "wrangler preview",
+    "cf:build": "bash ../../scripts/cf-build.sh",
+    "cf:deploy": "bash ../../scripts/cf-deploy.sh",
+    "cf:preview": "bash ../../scripts/cf-preview.sh"
   },
   "dependencies": {
     "@dastika/tokens": "workspace:*",
