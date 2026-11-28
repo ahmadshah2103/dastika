@@ -33,3 +33,17 @@ if ! ROOT=$(cf_find_workspace_root "$PWD"); then
 fi
 
 unset _cf_script_dir _cf_git_root
+
+# Wrangler deletes dashboard plain-text variables on deploy when the config
+# vars map is empty. Secrets are left alone. Keep the dashboard values.
+cf_keep_dashboard_vars() {
+  python3 - "$1" << 'PY'
+import json, sys
+path = sys.argv[1]
+with open(path) as handle:
+    data = json.load(handle)
+data["keep_vars"] = True
+with open(path, "w") as handle:
+    json.dump(data, handle)
+PY
+}

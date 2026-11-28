@@ -15,4 +15,5 @@ if [[ "${1:-}" == "--" ]]; then
 fi
 # The Astro Cloudflare adapter writes this config during the build.
 # It points at the prerendered assets and the already bundled worker.
-pnpm --dir "$ROOT/apps/web" exec wrangler deploy --config "$ROOT/apps/web/dist/server/wrangler.json" "$@"
+cf_keep_dashboard_vars "$ROOT/apps/web/dist/server/wrangler.json"
+pnpm --dir "$ROOT/apps/web" exec wrangler deploy --keep-vars --config "$ROOT/apps/web/dist/server/wrangler.json" "$@"
