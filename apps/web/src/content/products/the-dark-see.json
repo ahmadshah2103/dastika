@@ -1,9 +1,13 @@
 {
   "title": "The Dark See",
-  "category": "painting",
+  "category": {
+    "discriminant": "painting",
+    "value": {
+      "dimensions": "6\" x 6^ x 1\""
+    }
+  },
   "code": "dec-pt-001",
   "price": 2499,
-  "size": "6\" x 6^ x 1\"",
   "materials": "Wood+Cloth Canvas, Oil Paint",
   "status": "available",
   "images": []

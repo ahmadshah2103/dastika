@@ -81,7 +81,7 @@ const structured = {
       <dl class="product-facts">
         {product.size ? (
           <div>
-            <dt>Size</dt>
+            <dt>{product.category === "painting" ? "Dimensions" : "Size"}</dt>
             <dd>{product.size}</dd>
           </div>
         ) : null}
