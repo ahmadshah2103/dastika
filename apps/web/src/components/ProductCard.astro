@@ -1,0 +1,25 @@
+---
+import StatusBadge from "./StatusBadge.astro";
+import { formatRs, type Product } from "../lib/catalog";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const photo = product.images[0];
+---
+
+<a class:list={["product-card", { "is-sold": product.status === "sold" }]} href={`/products/${product.slug}`}>
+  <span class="product-photo">
+    {photo ? <img src={photo} alt="" /> : <span class="product-photo-empty"></span>}
+  </span>
+  <span class="product-card-copy">
+    <span class="t-h3 product-card-title">{product.title}</span>
+    {product.size ? <span class="t-small product-card-size">{product.size}</span> : null}
+    <span class="product-card-meta">
+      <span class:list={["t-price", { "is-sold-price": product.status === "sold" }]}>{formatRs(product.price)}</span>
+      <StatusBadge status={product.status} />
+    </span>
+  </span>
+</a>

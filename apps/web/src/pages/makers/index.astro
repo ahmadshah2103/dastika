@@ -1,0 +1,38 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { loadMakers } from "../../lib/catalog";
+import { site } from "../../data/site";
+
+const makers = loadMakers();
+---
+
+<Layout title="Our makers" current="makers">
+  <section class="wrap page">
+    <h1 class="t-h1">Our makers</h1>
+    <p class="t-body page-lede">Two pairs of hands, one home.</p>
+    {
+      makers.length === 0 ? (
+        <div class="empty-drop">
+          <p class="t-body">Their pages are on the way.</p>
+          <a class="btn btn-wa" href={site.whatsappHref} target="_blank" rel="noopener noreferrer">
+            Ask on WhatsApp
+          </a>
+        </div>
+      ) : (
+        <ul class="maker-grid">
+          {makers.map((maker) => (
+            <li>
+              <a class="maker-card" href={`/makers/${maker.slug}`}>
+                <span class="product-photo">
+                  {maker.photo ? <img src={maker.photo} alt="" /> : <span class="product-photo-empty"></span>}
+                </span>
+                <span class="t-h3">{maker.name}</span>
+                {maker.bio ? <span class="t-small maker-card-bio">{maker.bio}</span> : null}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</Layout>

@@ -1,0 +1,16 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { site } from "../data/site";
+---
+
+<Layout title="Delivery and COD">
+  <article class="wrap page prose">
+    <h1 class="t-h1">Delivery and COD</h1>
+    <p class="t-body">We send pieces across Pakistan by courier, with PostEx or Leopards.</p>
+    <p class="t-body">You can pay cash on delivery, or pay ahead by Raast or bank transfer. If you pay ahead, send a screenshot of the payment on WhatsApp.</p>
+    <p class="t-body">The delivery charge is confirmed on WhatsApp before the piece ships. We photograph every item before it leaves.</p>
+    <p class="prose-action">
+      <a class="btn btn-wa" href={site.whatsappHref} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+    </p>
+  </article>
+</Layout>

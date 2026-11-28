@@ -1,0 +1,56 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { loadProducts } from "../lib/catalog";
+import { formatRs } from "../lib/catalog";
+
+const products = loadProducts().map((product) => ({
+  title: product.title,
+  href: `/products/${product.slug}`,
+  price: formatRs(product.price),
+  size: product.size,
+}));
+---
+
+<Layout title="Search">
+  <section class="wrap page">
+    <h1 class="t-h1">Search</h1>
+    <p class="t-body page-lede">Search piece titles.</p>
+    <form class="search-form" role="search" onsubmit="return false">
+      <label class="t-label" for="search-query">Title</label>
+      <input id="search-query" class="search-input" type="search" name="q" autocomplete="off" />
+    </form>
+    <p class="t-small search-empty" data-search-empty hidden>Nothing matches that title.</p>
+    <ul class="search-list" data-search-list>
+      {
+        products.map((product) => (
+          <li data-title={product.title.toLowerCase()}>
+            <a href={product.href}>
+              <span class="t-h3">{product.title}</span>
+              <span class="t-small">{product.size}</span>
+              <span class="t-price">{product.price}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    {products.length === 0 ? <p class="t-body">The first drop is coming soon.</p> : null}
+  </section>
+  <script is:inline>
+    const query = document.getElementById("search-query");
+    const list = document.querySelector("[data-search-list]");
+    const empty = document.querySelector("[data-search-empty]");
+    const items = list ? [...list.querySelectorAll("li")] : [];
+    function apply() {
+      const value = query && "value" in query ? String(query.value).trim().toLowerCase() : "";
+      let shown = 0;
+      for (const item of items) {
+        const title = item.getAttribute("data-title") || "";
+        const match = !value || title.includes(value);
+        item.hidden = !match;
+        if (match) shown += 1;
+      }
+      if (empty) empty.hidden = shown !== 0 || !value;
+    }
+    query?.addEventListener("input", apply);
+  </script>
+</Layout>

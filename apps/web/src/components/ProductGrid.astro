@@ -1,0 +1,31 @@
+---
+import ProductCard from "./ProductCard.astro";
+import { site } from "../data/site";
+import type { Product } from "../lib/catalog";
+
+interface Props {
+  products: Product[];
+  empty: string;
+}
+
+const { products, empty } = Astro.props;
+---
+
+{
+  products.length === 0 ? (
+    <div class="empty-drop">
+      <p class="t-body">{empty}</p>
+      <a class="btn btn-wa" href={site.whatsappHref} target="_blank" rel="noopener noreferrer">
+        Ask on WhatsApp
+      </a>
+    </div>
+  ) : (
+    <ul class="product-grid">
+      {products.map((product) => (
+        <li>
+          <ProductCard product={product} />
+        </li>
+      ))}
+    </ul>
+  )
+}
