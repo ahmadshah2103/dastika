@@ -1,0 +1,20 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const steps = [
+  "Browse the shop.",
+  "Open a piece and tap Buy.",
+  "Confirm the piece with us on WhatsApp.",
+  "Pay cash on delivery, or pay ahead by Raast or bank transfer and send the screenshot.",
+  "We pack the piece, and the courier brings it across Pakistan.",
+];
+---
+
+<Layout title="How ordering works" current="ordering">
+  <section class="wrap page prose">
+    <h1 class="t-h1">How ordering works</h1>
+    <ol class="steps">
+      {steps.map((step) => <li class="t-body">{step}</li>)}
+    </ol>
+  </section>
+</Layout>

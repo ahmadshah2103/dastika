@@ -126,5 +126,4 @@ If you would rather let Keystatic fill the GitHub form, run `pnpm dev`, open `ht
 
 ## What comes next
 
-- The real pages: the drop, paintings, clothes, makers, how ordering works, and policies. The shell links already point at short placeholders. Edit pieces in `/keystatic` once the GitHub App is connected.
-- The Buy form: `apps/web` posts to the orders Worker, which forwards to a Google Apps Script web app that appends a row to a Google Sheet, then the browser opens a prefilled WhatsApp chat. Secrets stay in Cloudflare, not in git.
+- The Buy form: `apps/web` posts to the orders Worker, which forwards to a Google Apps Script web app that appends a row to a Google Sheet. Until then, Buy opens a prefilled WhatsApp chat. Secrets stay in Cloudflare, not in git.

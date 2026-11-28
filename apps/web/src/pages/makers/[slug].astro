@@ -1,0 +1,35 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProductGrid from "../../components/ProductGrid.astro";
+import { loadMakers, productsByMaker, type Maker } from "../../lib/catalog";
+
+export function getStaticPaths() {
+  return loadMakers().map((maker) => ({
+    params: { slug: maker.slug },
+    props: { maker },
+  }));
+}
+
+interface Props {
+  maker: Maker;
+}
+
+const { maker } = Astro.props;
+const pieces = productsByMaker(maker.slug);
+---
+
+<Layout title={maker.name} description={maker.bio || undefined} current="makers">
+  <article class="wrap maker">
+    <div class="product-photo maker-photo">
+      {maker.photo ? <img src={maker.photo} alt="" /> : <span class="product-photo-empty"></span>}
+    </div>
+    <div>
+      <h1 class="t-h1">{maker.name}</h1>
+      {maker.bio ? <p class="t-body page-lede">{maker.bio}</p> : null}
+    </div>
+  </article>
+  <section class="wrap page maker-pieces">
+    <h2 class="t-h2">Pieces</h2>
+    <ProductGrid products={pieces} empty="No pieces are listed for this maker yet." />
+  </section>
+</Layout>

@@ -35,6 +35,10 @@ export default config({
           ],
           defaultValue: "painting",
         }),
+        code: fields.text({
+          label: "Item code",
+          description: "A short code for WhatsApp, such as DT-04.",
+        }),
         price: fields.integer({
           label: "Price in Rs",
           description: "Whole rupees.",

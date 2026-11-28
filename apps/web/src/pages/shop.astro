@@ -1,0 +1,15 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProductGrid from "../components/ProductGrid.astro";
+import { loadProducts } from "../lib/catalog";
+
+const products = loadProducts();
+---
+
+<Layout title="Shop" current="shop">
+  <section class="wrap page">
+    <h1 class="t-h1">Shop</h1>
+    <p class="t-body page-lede">One of each. When a piece sells, it is not made again.</p>
+    <ProductGrid products={products} empty="The first drop is coming soon." />
+  </section>
+</Layout>
