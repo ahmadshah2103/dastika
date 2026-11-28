@@ -1,15 +1,22 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Same Worker as the repo-root wrangler.jsonc. Cloudflare's pnpm cf:deploy
-  // uses the root file. This one is for wrangler run from apps/web, where dist/ lives.
   "name": "dastika",
+  // pnpm cf:deploy uses dist/server/wrangler.json from the Astro build, not this file.
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-11-28",
   "workers_dev": true,
   "preview_urls": true,
   "assets": {
-    "directory": "./dist",
+    "directory": "./dist/client",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/keystatic",
+      "/keystatic/*",
+      "/api/keystatic",
+      "/api/keystatic/*"
+    ]
   },
   "previews": {}
 }
