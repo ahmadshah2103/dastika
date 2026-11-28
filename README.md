@@ -28,7 +28,7 @@ Shared colours, type, spacing, and radii live in `packages/tokens`. `tokens.css`
 
 The homepage is a shell: header, hero, footer. Shop, paintings, clothes, makers, ordering, search, and the policy links are short placeholders. The full pages come later.
 
-The footer shows `+92 300 XXXXXXX`, and the WhatsApp button links to `https://wa.me/` with no number. Replace both in `apps/web/src/data/site.ts` before launch.
+WhatsApp on the site is the shop number, `+92 349 9888563` (`https://wa.me/923499888563`), set in `apps/web/src/data/site.ts`.
 
 ## Local development
 

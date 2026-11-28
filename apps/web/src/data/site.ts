@@ -3,10 +3,8 @@ export const site = {
   urduName: "دستیکہ",
   description:
     "Small oil paintings and made-to-order clothes from one home in Peshawar. Each piece is made once and never repeated.",
-  // Display text matches the approved footer. There is no shop number yet,
-  // so the link does not include a handset. Replace both before launch.
-  whatsappDisplay: "+92 300 XXXXXXX",
-  whatsappHref: "https://wa.me/",
+  whatsappDisplay: "+92 349 9888563",
+  whatsappHref: "https://wa.me/923499888563",
 } as const;
 
 export const nav = [
