@@ -1,5 +1,7 @@
 ---
-import { exploreLinks, policyLinks, site } from "../data/site";
+import { exploreLinks, policyLinks, site, whatsappLink } from "../data/site";
+
+const notifyHref = whatsappLink("Hello, please tell me when the next drop goes live.");
 
 const year = new Date().getFullYear();
 ---
@@ -40,9 +42,12 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="wrap footer-grid">
-    <section>
+    <section class="footer-note">
       <h2 class="footer-title">Next drop</h2>
       <p class="t-small">Get one message when the next drop goes live.</p>
+      <a class="btn btn-wa" href={notifyHref} target="_blank" rel="noopener noreferrer">
+        Notify me of the next drop
+      </a>
     </section>
 
     <nav aria-label="Explore">

@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import Picture from "../../components/Picture.astro";
 import ProductGrid from "../../components/ProductGrid.astro";
 import { loadMakers, productsByMaker, type Maker } from "../../lib/catalog";
 
@@ -18,10 +19,27 @@ const { maker } = Astro.props;
 const pieces = productsByMaker(maker.slug);
 ---
 
-<Layout title={maker.name} description={maker.bio || undefined} current="makers">
+<Layout
+  title={maker.name}
+  description={maker.bio || undefined}
+  path={`/makers/${maker.slug}`}
+  image={maker.photo || undefined}
+  imageAlt={maker.photo ? maker.photoAlt || `Photo of ${maker.name}` : undefined}
+  current="makers"
+>
   <article class="wrap maker">
     <div class="product-photo maker-photo">
-      {maker.photo ? <img src={maker.photo} alt="" /> : <span class="product-photo-empty"></span>}
+      {
+        maker.photo ? (
+          <Picture
+            src={maker.photo}
+            alt={maker.photoAlt || `Photo of ${maker.name}`}
+            sizes="(min-width: 768px) 420px, 100vw"
+          />
+        ) : (
+          <span class="product-photo-empty"></span>
+        )
+      }
     </div>
     <div>
       <h1 class="t-h1">{maker.name}</h1>

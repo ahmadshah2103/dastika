@@ -1,4 +1,5 @@
 ---
+import Picture from "./Picture.astro";
 import StatusBadge from "./StatusBadge.astro";
 import { formatRs, type Product } from "../lib/catalog";
 
@@ -12,7 +13,17 @@ const photo = product.images[0];
 
 <a class:list={["product-card", { "is-sold": product.status === "sold" }]} href={`/products/${product.slug}`}>
   <span class="product-photo">
-    {photo ? <img src={photo} alt="" /> : <span class="product-photo-empty"></span>}
+    {
+      photo ? (
+        <Picture
+          src={photo.src}
+          alt={photo.alt}
+          sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw"
+        />
+      ) : (
+        <span class="product-photo-empty"></span>
+      )
+    }
   </span>
   <span class="product-card-copy">
     <span class="t-h3 product-card-title">{product.title}</span>

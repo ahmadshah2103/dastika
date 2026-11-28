@@ -1,24 +1,19 @@
 # Orders
 
-Placeholder for the Cloudflare Worker that will take a Buy form submission.
+The shop has one Cloudflare deploy: the site Worker. The Buy form posts to `/api/order` on that Worker.
 
-Nothing here is connected. There is no Apps Script URL, no Google Sheet, no WhatsApp number, and no secret. Do not add those to this repo. Do not connect this Worker in the Cloudflare dashboard yet.
+This folder holds the Google Apps Script that writes the sheet. It is not a second Worker, and it is not connected from the dashboard.
 
-## What it will do
+## Apps Script
 
-1. The shop form sends a `POST` to `/order` on this Worker.
-2. The Worker checks the fields, then forwards them to a Google Apps Script web app. That URL will be a Worker secret, set in the dashboard or with `wrangler secret put`, never committed.
-3. The script appends one row to a Google Sheet.
-4. The Worker responds with a prefilled WhatsApp URL. The browser opens that chat so the buyer can message the shop.
+`apps-script/Code.gs` is bound to the shop spreadsheet.
 
-## What the stub does now
+1. Open the spreadsheet, then Extensions → Apps Script.
+2. Paste `Code.gs` over the default script.
+3. Project settings → Script properties → add `ORDERS_SHARED_SECRET`. Use the same value as the Worker secret. Do not commit it.
+4. Deploy → New deployment → Web app. Execute as yourself. Who has access: Anyone. Authorize the app.
+5. Copy the web app URL into the Worker secret `ORDERS_SCRIPT_URL`.
 
-`src/index.ts` answers:
+The script checks the shared secret, then appends one row on the `Orders` tab. Missing columns are added at the end. The response is only `{ "ok": true }` or `{ "ok": false }`.
 
-- `GET /health` → `{ "ok": true, "ready": false }`
-- `POST /order` → `501` and `{ "ok": false, "error": "Orders are not connected yet." }`
-- anything else → `404`
-
-It does not read a form body and it does not call another service.
-
-`wrangler.jsonc` names the future Worker `dastika-orders`, separate from the site Worker `dastika`. Wrangler is not installed in this package yet. Check the types with `pnpm check` from the repository root.
+If `ORDERS_SCRIPT_URL` is not set on the Worker, the site still gives the buyer an order id and a WhatsApp message with the order, so it is not lost.

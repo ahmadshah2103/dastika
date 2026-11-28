@@ -1,0 +1,120 @@
+---
+import type { Product } from "../lib/catalog";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const clothes = product.category === "clothes";
+---
+
+<form class="buy-form" data-buy-form novalidate>
+  <input type="hidden" name="productSlug" value={product.slug} />
+  <p class="buy-honeypot">
+    <label>
+      Company
+      <input name="company" tabindex="-1" autocomplete="off" />
+    </label>
+  </p>
+  <label class="field">
+    <span class="t-label">Name</span>
+    <input name="name" autocomplete="name" required maxlength="80" />
+  </label>
+  <label class="field">
+    <span class="t-label">Phone</span>
+    <input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="03xx xxx xxxx" />
+  </label>
+  <label class="field">
+    <span class="t-label">City</span>
+    <input name="city" autocomplete="address-level2" required maxlength="80" />
+  </label>
+  <label class="field">
+    <span class="t-label">Full address</span>
+    <textarea name="address" autocomplete="street-address" required maxlength="300" rows="3"></textarea>
+  </label>
+  <label class="field">
+    <span class="t-label">{clothes ? "Measurements" : "Notes"}</span>
+    <textarea name="notes" maxlength="500" rows="3"></textarea>
+  </label>
+  {
+    clothes ? (
+      <p class="t-small buy-note">Made-to-order clothes need a 50% advance.</p>
+    ) : null
+  }
+  <fieldset class="pay-choices">
+    <legend class="t-label">Payment</legend>
+    <label class="choice">
+      <input type="radio" name="payment" value="cod" checked />
+      Cash on delivery
+    </label>
+    <label class="choice">
+      <input type="radio" name="payment" value="prepaid" />
+      Pay ahead by Raast or bank transfer
+    </label>
+  </fieldset>
+  <p class="t-small pay-note">Send the payment screenshot on WhatsApp after ordering.</p>
+  <p class="t-small buy-error" data-buy-error hidden></p>
+  <button class="btn btn-primary" type="submit">Place the order</button>
+</form>
+<div class="order-confirm" data-buy-confirm hidden>
+  <h2 class="t-h3">Order <span data-order-id></span></h2>
+  <p class="t-body" data-order-note></p>
+  <a class="btn btn-wa" data-order-wa target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
+</div>
+<script>
+  const form = document.querySelector("[data-buy-form]");
+  if (form instanceof HTMLFormElement) {
+    const error = form.querySelector("[data-buy-error]");
+    const confirm = document.querySelector("[data-buy-confirm]");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (error) error.hidden = true;
+      const body = Object.fromEntries(new FormData(form).entries());
+      const button = form.querySelector("button");
+      if (button instanceof HTMLButtonElement) button.disabled = true;
+      try {
+        const response = await fetch("/api/order", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const result = (await response.json()) as {
+          ok?: boolean;
+          error?: string;
+          orderId?: string;
+          saved?: boolean;
+          whatsappUrl?: string;
+        };
+        if (!response.ok || !result.ok || !result.whatsappUrl || !result.orderId) {
+          if (error) {
+            error.textContent = result.error || "Check the form and try again.";
+            error.hidden = false;
+          }
+          if (button instanceof HTMLButtonElement) button.disabled = false;
+          return;
+        }
+        form.hidden = true;
+        if (confirm instanceof HTMLElement) {
+          const id = confirm.querySelector("[data-order-id]");
+          const note = confirm.querySelector("[data-order-note]");
+          const link = confirm.querySelector("[data-order-wa]");
+          if (id) id.textContent = result.orderId;
+          if (note) {
+            note.textContent = result.saved
+              ? "We have the order. Open WhatsApp to confirm it with us."
+              : "The order book is not connected yet. Open WhatsApp so this still reaches us.";
+          }
+          if (link instanceof HTMLAnchorElement) link.href = result.whatsappUrl;
+          confirm.hidden = false;
+        }
+      } catch {
+        if (error) {
+          error.textContent = "Check the form and try again.";
+          error.hidden = false;
+        }
+        if (button instanceof HTMLButtonElement) button.disabled = false;
+      }
+    });
+  }
+</script>

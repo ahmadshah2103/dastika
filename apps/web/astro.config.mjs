@@ -18,6 +18,9 @@ export default defineConfig({
   }),
   integrations: [react(), keystatic()],
   vite: {
+    ssr: {
+      external: ["sharp"],
+    },
     optimizeDeps: {
       include: [
         "react",
@@ -48,6 +51,16 @@ export default defineConfig({
       PUBLIC_KEYSTATIC_GITHUB_APP_SLUG: envField.string({
         context: "client",
         access: "public",
+        optional: true,
+      }),
+      ORDERS_SCRIPT_URL: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+      ORDERS_SHARED_SECRET: envField.string({
+        context: "server",
+        access: "secret",
         optional: true,
       }),
     },

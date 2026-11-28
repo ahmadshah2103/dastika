@@ -82,8 +82,19 @@ ul {
   text-decoration: none;
 }
 
-.skip:focus {
+.skip:focus,
+.skip:focus-visible {
   transform: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 .site-header {
@@ -289,7 +300,7 @@ ul {
   width: var(--icon-md);
   height: var(--icon-md);
   flex: none;
-  color: var(--text-subtle);
+  color: var(--text-muted);
 }
 
 .menu-wa {
@@ -409,8 +420,16 @@ ul {
   text-underline-offset: 0.15em;
 }
 
-.footer-soon {
-  color: var(--text-muted);
+.footer-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.footer-note .btn {
+  white-space: normal;
+  text-align: center;
 }
 
 .footer-bar {
@@ -440,7 +459,11 @@ ul {
   color: var(--text-muted);
 }
 
-.later-back {
+.later-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
   margin-top: var(--space-6);
 }
 
@@ -647,6 +670,14 @@ ul {
   gap: var(--space-3);
 }
 
+.product-ask {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: var(--z-raised);
+  align-self: center;
+  box-shadow: var(--shadow-2);
+}
+
 .maker {
   display: grid;
   gap: var(--space-6);
@@ -729,6 +760,92 @@ ul {
 .search-empty {
   color: var(--text-muted);
   margin-bottom: var(--space-4);
+}
+
+.buy-form,
+.order-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+  width: min(100%, 32rem);
+  margin-top: var(--space-2);
+}
+
+.buy-honeypot {
+  position: absolute;
+  left: -9999px;
+  height: 0;
+  overflow: hidden;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field input,
+.field textarea {
+  min-height: var(--input-height);
+  padding: var(--space-3) var(--input-padding-x);
+  border: var(--border-width-default) solid var(--border-strong);
+  border-radius: var(--input-radius);
+  background: var(--color-neutral-0);
+  color: var(--text);
+  font: inherit;
+}
+
+.field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.pay-choices {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-target-min);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-strong) solid var(--border-strong);
+  border-radius: var(--choice-radius);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--color-anaar-50);
+}
+
+.pay-note {
+  display: none;
+  color: var(--text-muted);
+}
+
+.buy-form:has(input[value="prepaid"]:checked) .pay-note {
+  display: block;
+}
+
+.buy-note,
+.buy-error {
+  color: var(--text-muted);
+}
+
+.buy-error {
+  color: var(--error-fg);
+}
+
+.order-confirm[hidden],
+.buy-form[hidden],
+.buy-error[hidden],
+.search-empty[hidden] {
+  display: none;
 }
 
 @media (min-width: 768px) {

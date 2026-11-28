@@ -1,8 +1,10 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import BuyForm from "../../components/BuyForm.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
-import { buyHref, formatRs, loadMakers, loadProducts, type Product } from "../../lib/catalog";
-import { site } from "../../data/site";
+import { askHref, formatRs, loadMakers, loadProducts, productSummary, type Product } from "../../lib/catalog";
+import { absoluteUrl, site } from "../../data/site";
+import Picture from "../../components/Picture.astro";
 
 export function getStaticPaths() {
   return loadProducts().map((product) => ({
@@ -18,15 +20,53 @@ interface Props {
 const { product } = Astro.props;
 const maker = loadMakers().find((entry) => entry.slug === product.maker);
 const sold = product.status === "sold";
+const summary = productSummary(product);
+const photo = product.images[0];
+const availability =
+  product.status === "sold"
+    ? "https://schema.org/OutOfStock"
+    : product.status === "made-to-order"
+      ? "https://schema.org/PreOrder"
+      : "https://schema.org/InStock";
+const productPath = `/products/${product.slug}`;
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.title,
+  description: summary,
+  sku: product.code || undefined,
+  image: product.images.length ? product.images.map((image) => absoluteUrl(image.src)) : undefined,
+  brand: { "@type": "Brand", name: site.name },
+  offers: {
+    "@type": "Offer",
+    url: absoluteUrl(productPath),
+    priceCurrency: "PKR",
+    price: product.price ?? undefined,
+    availability,
+  },
+};
 ---
 
-<Layout title={product.title} description={product.description || site.description} current={product.category === "clothes" ? "clothes" : "paintings"}>
+<Layout
+  title={product.title}
+  description={summary}
+  path={productPath}
+  image={photo?.src}
+  imageAlt={photo?.alt}
+  current={product.category === "clothes" ? "clothes" : "paintings"}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(structured).replaceAll("<", "\\u003c")} />
   <article class="wrap product">
     <div class="product-gallery">
       {
         product.images.length > 0 ? (
           product.images.map((image, index) => (
-            <img src={image} alt={index === 0 ? product.title : ""} />
+            <Picture
+              src={image.src}
+              alt={image.alt}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              eager={index === 0}
+            />
           ))
         ) : (
           <span class="product-photo-empty product-photo-empty-large"></span>
@@ -41,7 +81,7 @@ const sold = product.status === "sold";
       <dl class="product-facts">
         {product.size ? (
           <div>
-            <dt>Size</dt>
+            <dt>{product.category === "painting" ? "Dimensions" : "Size"}</dt>
             <dd>{product.size}</dd>
           </div>
         ) : null}
@@ -64,13 +104,14 @@ const sold = product.status === "sold";
         sold ? (
           <div class="product-actions">
             <p class="t-body">This one has sold.</p>
-            <a class="btn btn-wa" href={site.whatsappHref} target="_blank" rel="noopener noreferrer">
-              Ask about something similar
+            <a class="btn btn-wa product-ask" href={askHref(product)} target="_blank" rel="noopener noreferrer">
+              Ask about this piece
             </a>
           </div>
         ) : (
-          <a class="btn btn-primary product-buy" href={buyHref(product)} target="_blank" rel="noopener noreferrer">
-            Buy
+          <BuyForm product={product} />
+          <a class="btn btn-wa product-ask" href={askHref(product)} target="_blank" rel="noopener noreferrer">
+            Ask about this piece
           </a>
         )
       }

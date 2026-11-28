@@ -1,11 +1,17 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { site } from "../data/site";
 ---
 
-<Layout title="Page not found">
+<Layout title="Page not found" description="We could not find that page." path="/404">
   <article class="wrap later">
     <h1 class="t-h1">We could not find that page</h1>
     <p class="t-body later-lede">The address may be mistyped, or the page has moved.</p>
-    <p class="later-back"><a class="text-link" href="/shop">Browse the shop</a></p>
+    <div class="later-actions">
+      <a class="btn btn-primary" href="/shop">Browse the shop</a>
+      <a class="btn btn-wa" href={site.whatsappHref} target="_blank" rel="noopener noreferrer">
+        Ask on WhatsApp
+      </a>
+    </div>
   </article>
 </Layout>
